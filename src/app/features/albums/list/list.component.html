@@ -9,6 +9,10 @@
   <a routerLink="/albums/new" class="btn-new">+ Nuevo álbum</a>
 </div>
 
+@if (actionError()) {
+  <div class="form-error" role="alert">{{ actionError() }}</div>
+}
+
 @if (loading()) {
   <div class="album-cards" aria-label="Cargando álbumes">
     @for (hueco of [1, 2, 3]; track hueco) {
@@ -17,6 +21,9 @@
         <div class="album-info">
           <div class="skeleton skeleton-line"></div>
           <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </div>
+        <div class="album-card-actions">
+          <div class="skeleton album-delete-skeleton"></div>
         </div>
       </div>
     }
@@ -31,54 +38,68 @@
 } @else {
   <section class="album-cards" aria-label="Álbumes de sagas">
     @for (album of albums(); track album.id) {
-      <a
-        class="album-card"
-        [routerLink]="['/albums', album.id]"
-        [attr.aria-label]="'Abrir el álbum ' + album.name"
-      >
-        <div class="album-cover">
-          @for (slot of previewSlots(album); track $index) {
-            @if (slot; as juego) {
-              @if (juego.cover) {
-                <img
-                  [src]="juego.cover"
-                  [alt]="'Portada de ' + juego.title"
-                  [class.is-missing]="!juego.owned"
-                  loading="lazy"
-                />
+      <article class="album-card">
+        <a
+          class="album-card-link"
+          [routerLink]="['/albums', album.id]"
+          [attr.aria-label]="'Abrir el álbum ' + album.name"
+        >
+          <div class="album-cover">
+            @for (slot of previewSlots(album); track $index) {
+              @if (slot; as juego) {
+                @if (juego.cover) {
+                  <img
+                    [src]="juego.cover"
+                    [alt]="'Portada de ' + juego.title"
+                    [class.is-missing]="!juego.owned"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="album-cover-empty" aria-hidden="true"></div>
+                }
               } @else {
                 <div class="album-cover-empty" aria-hidden="true"></div>
               }
-            } @else {
-              <div class="album-cover-empty" aria-hidden="true"></div>
             }
-          }
-          <span class="album-badge">Saga</span>
-          <span class="album-cover-title">{{ album.name }}</span>
-        </div>
+            <span class="album-badge">Saga</span>
+            <span class="album-cover-title">{{ album.name }}</span>
+          </div>
 
-        <div class="album-info">
-          <div class="album-info-top">
-            <h3>{{ album.name }}</h3>
-            <span class="album-count"
-              >{{ album.owned_games }} / {{ album.total_games }} juegos</span
+          <div class="album-info">
+            <div class="album-info-top">
+              <h3>{{ album.name }}</h3>
+              <span class="album-count"
+                >{{ album.owned_games }} / {{ album.total_games }} juegos</span
+              >
+            </div>
+            <div
+              class="progress-track"
+              role="img"
+              [attr.aria-label]="
+                album.owned_games + ' de ' + album.total_games + ' juegos en la colección'
+              "
             >
+              <div class="progress-fill" [style.width.%]="progress(album)"></div>
+            </div>
+            <div class="album-progress-label">
+              <span>{{ progress(album) }}% completado</span>
+              <span>{{ remaining(album) }} por conseguir</span>
+            </div>
           </div>
-          <div
-            class="progress-track"
-            role="img"
-            [attr.aria-label]="
-              album.owned_games + ' de ' + album.total_games + ' juegos en la colección'
-            "
+        </a>
+
+        <div class="album-card-actions">
+          <button
+            type="button"
+            class="btn-sm btn-danger"
+            [attr.aria-label]="'Eliminar el álbum ' + album.name"
+            [disabled]="deletingId() === album.id"
+            (click)="deleteAlbum(album)"
           >
-            <div class="progress-fill" [style.width.%]="progress(album)"></div>
-          </div>
-          <div class="album-progress-label">
-            <span>{{ progress(album) }}% completado</span>
-            <span>{{ remaining(album) }} por conseguir</span>
-          </div>
+            {{ deletingId() === album.id ? 'Eliminando...' : 'Eliminar' }}
+          </button>
         </div>
-      </a>
+      </article>
     }
   </section>
 }
