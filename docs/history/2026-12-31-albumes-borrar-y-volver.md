@@ -107,6 +107,6 @@ verificadas y confirmadas por el humano.
 
 - **Rama de trabajo:** `feat/T04-volver-al-album`.
 
-- **PR:** pendiente.
+- **PR:** #9.
 
 - **Estado:** Completada — confirmada por el humano el 31/12/2026.
