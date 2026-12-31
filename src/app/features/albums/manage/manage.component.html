@@ -1,0 +1,77 @@
+<a [routerLink]="['/albums', albumId]" class="back-link">← Volver al álbum</a>
+
+<div class="page-header">
+  <h2>{{ title() }}</h2>
+  <a [routerLink]="['/albums', albumId, 'cromos', 'new']" class="btn-new">+ Nuevo juego</a>
+</div>
+
+@if (actionError()) {
+  <div class="form-error" role="alert">{{ actionError() }}</div>
+}
+
+@if (loading()) {
+  <p class="loading-text">Cargando juegos...</p>
+} @else if (loadError()) {
+  <div class="form-error" role="alert">{{ loadError() }}</div>
+  <button type="button" class="btn-sm" (click)="loadManage()">Reintentar</button>
+} @else if (games().length === 0) {
+  <p class="empty-text">Todavía no hay juegos en este álbum.</p>
+} @else {
+  <div class="table-wrapper">
+    <table class="retro-table manage-table">
+      <thead>
+        <tr>
+          <th>Portada</th>
+          <th>Título</th>
+          <th>Año</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (game of games(); track game.id) {
+          <tr>
+            <td>
+              @if (game.cover) {
+                <img
+                  [src]="game.cover"
+                  [alt]="'Portada de ' + game.title"
+                  class="manage-cover"
+                  loading="lazy"
+                />
+              } @else {
+                <span class="no-cover">Sin portada</span>
+              }
+            </td>
+            <td>{{ game.title }}</td>
+            <td>{{ game.release_year ?? '—' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-complete]="game.owned"
+                [class.badge-incomplete]="!game.owned"
+              >
+                {{ game.owned ? 'En colección' : 'Falta' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <a [routerLink]="['/albums', albumId, 'cromos', game.id, 'edit']" class="btn-sm">
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  class="btn-sm btn-danger"
+                  (click)="deleteGame(game)"
+                  [disabled]="deletingId() === game.id"
+                >
+                  {{ deletingId() === game.id ? 'Eliminando...' : 'Eliminar' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

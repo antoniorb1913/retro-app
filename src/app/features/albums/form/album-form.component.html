@@ -1,0 +1,59 @@
+<div class="form-page">
+  <a [routerLink]="isEdit() ? ['/albums', albumId] : '/albums'" class="back-link">
+    ← {{ isEdit() ? 'Volver al álbum' : 'Volver a álbumes' }}
+  </a>
+  <h2>{{ isEdit() ? 'Editar álbum' : 'Nuevo álbum' }}</h2>
+
+  @if (loading()) {
+    <p class="loading-text">Cargando álbum...</p>
+  } @else if (loadError()) {
+    <div class="form-error" role="alert">{{ loadError() }}</div>
+    @if (canRetry()) {
+      <button type="button" class="btn-sm" (click)="loadAlbum()">Reintentar</button>
+    }
+  } @else {
+    @if (error()) {
+      <div class="form-error" role="alert">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="retro-form">
+      <div class="form-group">
+        <label for="name">Nombre *</label>
+        <input id="name" type="text" formControlName="name" maxlength="200" autocomplete="off" />
+        @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
+          <span class="field-error">El nombre es obligatorio.</span>
+        }
+        @if (form.get('name')?.hasError('maxlength') && form.get('name')?.touched) {
+          <span class="field-error">El nombre no puede superar los 200 caracteres.</span>
+        }
+        <span class="field-hint">Es el nombre de la saga y se muestra en la lista de álbumes.</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting() || deleting()">
+          {{ submitting() ? 'Guardando...' : isEdit() ? 'Guardar cambios' : 'Crear álbum' }}
+        </button>
+        <a [routerLink]="isEdit() ? ['/albums', albumId] : '/albums'" class="btn-cancel">
+          Cancelar
+        </a>
+      </div>
+    </form>
+
+    @if (isEdit()) {
+      <div class="delete-zone">
+        <p class="field-hint">
+          Eliminar el álbum borra también todos sus juegos y sus portadas. Esta acción no se puede
+          deshacer.
+        </p>
+        <button
+          type="button"
+          class="btn-sm btn-danger"
+          (click)="deleteAlbum()"
+          [disabled]="submitting() || deleting()"
+        >
+          {{ deleting() ? 'Eliminando...' : 'Eliminar álbum' }}
+        </button>
+      </div>
+    }
+  }
+</div>

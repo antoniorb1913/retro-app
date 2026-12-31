@@ -9,19 +9,24 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  getList<T>(endpoint: string, params?: {
-    search?: string;
-    ordering?: string;
-    page?: number;
-    pageSize?: number;
-    platform?: string;
-  }): Observable<T[]> {
+  getList<T>(
+    endpoint: string,
+    params?: {
+      search?: string;
+      ordering?: string;
+      page?: number;
+      pageSize?: number;
+      platform?: string;
+      album?: number;
+    },
+  ): Observable<T[]> {
     let httpParams = new HttpParams();
     if (params?.search) httpParams = httpParams.set('search', params.search);
     if (params?.ordering) httpParams = httpParams.set('ordering', params.ordering);
     if (params?.page) httpParams = httpParams.set('page', params.page);
     if (params?.pageSize) httpParams = httpParams.set('page_size', params.pageSize);
     if (params?.platform) httpParams = httpParams.set('platform', params.platform);
+    if (params?.album) httpParams = httpParams.set('album', params.album);
 
     return this.http.get<T[]>(`${this.baseUrl}/${endpoint}/`, { params: httpParams });
   }

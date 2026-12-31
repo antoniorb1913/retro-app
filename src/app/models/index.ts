@@ -11,6 +11,8 @@ export type {
   RefreshResponse,
 } from './auth.interface';
 export type { PaginatedResponse } from './pagination.interface';
+export type { Album, AlbumPreviewGame, AlbumWrite } from './album.interface';
+export type { AlbumGame, AlbumGameWrite } from './album-game.interface';
 export { ItemStatus, ItemStatusLabels } from './item-status.enum';
 export { Platform, PlatformLabels } from './platform.enum';
 export { Protective, ProtectiveLabels } from './protective.enum';

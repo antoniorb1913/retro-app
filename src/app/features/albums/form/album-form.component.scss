@@ -1,0 +1,37 @@
+:host {
+  --page-accent: #fbbf24;
+  --page-accent-rgb: 251, 191, 36;
+  --page-accent-2: #f97316;
+  --page-accent-2-rgb: 249, 115, 22;
+}
+
+.back-link:hover {
+  color: var(--page-accent);
+}
+
+h2 {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.btn-primary {
+  background: var(--page-accent);
+  color: #0a0a0a;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #fcd34d;
+}
+
+.delete-zone {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+.delete-zone .field-hint {
+  margin-bottom: 0.75rem;
+}
