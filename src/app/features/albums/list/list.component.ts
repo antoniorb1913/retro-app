@@ -9,6 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AlbumService } from '../album.service';
+import { firstApiError } from '../../../core/api-error';
 import type { Album, AlbumPreviewGame } from '../../../models';
 
 @Component({
@@ -25,6 +26,8 @@ export class AlbumListComponent implements OnInit {
   protected readonly albums = signal<Album[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly actionError = signal('');
+  protected readonly deletingId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.loadAlbums();
@@ -65,5 +68,29 @@ export class AlbumListComponent implements OnInit {
 
   protected remaining(album: Album): number {
     return Math.max(0, album.total_games - album.owned_games);
+  }
+
+  protected deleteAlbum(album: Album): void {
+    const confirmado = window.confirm(
+      `¿Eliminar el álbum «${album.name}» y todos sus juegos? Se borrarán también sus portadas.`,
+    );
+    if (!confirmado) return;
+
+    this.actionError.set('');
+    this.deletingId.set(album.id);
+
+    this.albumService
+      .delete(album.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deletingId.set(null);
+          this.albums.update((albums) => albums.filter((item) => item.id !== album.id));
+        },
+        error: (error) => {
+          this.deletingId.set(null);
+          this.actionError.set(firstApiError(error, 'No se pudo eliminar el álbum.'));
+        },
+      });
   }
 }
