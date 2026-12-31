@@ -117,6 +117,7 @@
             <a
               class="sticker is-owned"
               [routerLink]="['/games', game.game_id]"
+              [queryParams]="{ fromAlbum: item.id }"
               [style.--card-accent]="accentColor(game)"
               [style.--card-accent-rgb]="accentRgb(game)"
               [title]="game.title + ' · En colección · Abrir juego'"

@@ -141,7 +141,7 @@ describe('AlbumDetailComponent', () => {
     expect(owned.style.getPropertyValue('--card-accent').trim()).toBe('#bc6827');
     expect(owned.style.getPropertyValue('--card-accent-rgb').trim()).toBe('188, 104, 39');
     expect(owned.tagName).toBe('A');
-    expect(owned.getAttribute('href')).toBe('/games/1');
+    expect(owned.getAttribute('href')).toBe('/games/1?fromAlbum=7');
     expect(owned.getAttribute('title')).toBe('Grand Theft Auto III · En colección · Abrir juego');
     expect(owned.querySelectorAll('*').length).toBe(1);
 
@@ -175,7 +175,7 @@ describe('AlbumDetailComponent', () => {
     const faltante = html.querySelector('.sticker.is-missing');
 
     expect(enlace?.tagName).toBe('A');
-    expect(enlace?.getAttribute('href')).toBe('/games/12');
+    expect(enlace?.getAttribute('href')).toBe('/games/12?fromAlbum=7');
     expect(enlace?.getAttribute('aria-label')).toBe(
       'Grand Theft Auto III. En colección. Abrir juego.',
     );
