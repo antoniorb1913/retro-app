@@ -1,0 +1,75 @@
+<div class="form-page">
+  <a [routerLink]="['/albums', albumId, 'cromos']" class="back-link"> ← Volver a los juegos </a>
+  <h2>{{ isEdit() ? 'Editar juego' : 'Nuevo juego' }}</h2>
+  @if (albumName()) {
+    <p class="field-hint">Álbum: {{ albumName() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="loading-text">Cargando juego...</p>
+  } @else if (loadError()) {
+    <div class="form-error" role="alert">{{ loadError() }}</div>
+    @if (canRetry()) {
+      <button type="button" class="btn-sm" (click)="loadData()">Reintentar</button>
+    }
+  } @else {
+    @if (error()) {
+      <div class="form-error" role="alert">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="retro-form">
+      <div class="form-group">
+        <label for="title">Título *</label>
+        <input id="title" type="text" formControlName="title" maxlength="200" autocomplete="off" />
+        @if (form.get('title')?.hasError('required') && form.get('title')?.touched) {
+          <span class="field-error">El título es obligatorio.</span>
+        }
+        @if (form.get('title')?.hasError('maxlength') && form.get('title')?.touched) {
+          <span class="field-error">El título no puede superar los 200 caracteres.</span>
+        }
+        <span class="field-hint">
+          Se compara con el nombre de tus juegos (sin mayúsculas, tildes ni puntuación) para marcar
+          el juego como «en colección».
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="releaseYear">Año</label>
+        <input
+          id="releaseYear"
+          type="number"
+          formControlName="release_year"
+          min="0"
+          max="32767"
+          step="1"
+        />
+        @if (form.get('release_year')?.invalid && form.get('release_year')?.touched) {
+          <span class="field-error">El año debe ser un número entero válido.</span>
+        }
+        <span class="field-hint">Opcional.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="cover">Portada</label>
+        <input id="cover" type="file" accept="image/*" (change)="onCoverSelected($event)" />
+        @if (currentCover(); as portada) {
+          <span class="field-hint">Portada actual</span>
+          <img [src]="portada" alt="Portada actual del juego" class="cover-preview" />
+        }
+        @if (selectedCoverName()) {
+          <span class="field-hint">Archivo seleccionado: {{ selectedCoverName() }}</span>
+        }
+        <span class="field-hint">
+          Opcional. Se convierte a WebP. Si editas y no eliges otra, se conserva la actual.
+        </span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Guardando...' : isEdit() ? 'Guardar cambios' : 'Crear juego' }}
+        </button>
+        <a [routerLink]="['/albums', albumId, 'cromos']" class="btn-cancel">Cancelar</a>
+      </div>
+    </form>
+  }
+</div>

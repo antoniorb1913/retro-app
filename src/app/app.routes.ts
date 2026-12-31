@@ -37,6 +37,11 @@ export const routes: Routes = [
             (m) => m.accessoriesRoutes,
           ),
       },
+      {
+        path: 'albums',
+        loadChildren: () =>
+          import('./features/albums/albums.routes').then((m) => m.albumsRoutes),
+      },
       { path: '**', redirectTo: '' },
     ],
   },

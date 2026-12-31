@@ -1,0 +1,152 @@
+<div class="album-topbar">
+  <nav class="breadcrumb" aria-label="Migas de pan">
+    <a routerLink="/albums">Álbumes</a>
+    @if (album(); as item) {
+      <span class="sep" aria-hidden="true">›</span>
+      <span aria-current="page">{{ item.name }}</span>
+    }
+  </nav>
+  @if (album(); as item) {
+    <div class="actions">
+      <a [routerLink]="['/albums', item.id, 'edit']" class="btn-sm">Editar álbum</a>
+      <a [routerLink]="['/albums', item.id, 'cromos']" class="btn-sm">Gestionar juegos</a>
+    </div>
+  }
+</div>
+
+@if (loading()) {
+  <div class="album-detail-skeleton" role="status" aria-label="Cargando álbum">
+    <div class="skeleton hero-skeleton"></div>
+    <div class="skeleton toolbar-skeleton"></div>
+    <div class="album-grid">
+      @for (hueco of [1, 2, 3, 4, 5, 6, 7, 8]; track hueco) {
+        <div class="skeleton sticker-skeleton" aria-hidden="true"></div>
+      }
+    </div>
+  </div>
+} @else if (error()) {
+  <div class="album-state">
+    <p class="error-text">{{ error() }}</p>
+    @if (canRetry()) {
+      <button type="button" class="btn-retry" (click)="loadAlbum()">Reintentar</button>
+    }
+  </div>
+} @else if (album(); as item) {
+  <section class="album-hero" aria-labelledby="album-title">
+    <div class="hero-copy">
+      <span class="eyebrow">Álbum de saga</span>
+      <h1 id="album-title">{{ item.name }}</h1>
+      <p class="hero-sub">{{ heroSubtitle() }}</p>
+      <div class="progress-row">
+        <div
+          class="progress-track"
+          role="img"
+          [attr.aria-label]="owned() + ' de ' + total() + ' juegos en la colección'"
+        >
+          <div class="progress-fill" [style.width.%]="percentage()"></div>
+        </div>
+        <span class="progress-caption">{{ owned() }} / {{ total() }} en tu colección</span>
+      </div>
+      <p class="hero-hint">
+        <span class="hero-total">
+          Total gastado en la saga:
+          <strong>{{ item.total_spent | currency: 'EUR' : 'symbol' : '1.2-2' }}</strong>
+        </span>
+        <br />
+        {{ heroHint() }}
+      </p>
+    </div>
+    <div
+      class="ring"
+      role="img"
+      [style.background]="ringBackground()"
+      [attr.aria-label]="percentage() + ' % completado'"
+    >
+      <div class="ring-inner">
+        <strong>{{ percentage() }}%</strong>
+        <span>completado</span>
+      </div>
+    </div>
+  </section>
+
+  @if (total() === 0) {
+    <p class="empty-text">Este álbum todavía no tiene juegos.</p>
+  } @else {
+    <div class="album-toolbar">
+      <div class="tabs" role="group" aria-label="Filtrar juegos">
+        <button
+          type="button"
+          class="tab"
+          data-filter="all"
+          [class.active]="activeFilter() === 'all'"
+          [attr.aria-pressed]="activeFilter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          Todos <span class="count">{{ total() }}</span>
+        </button>
+        <button
+          type="button"
+          class="tab"
+          data-filter="owned"
+          [class.active]="activeFilter() === 'owned'"
+          [attr.aria-pressed]="activeFilter() === 'owned'"
+          (click)="setFilter('owned')"
+        >
+          En colección <span class="count">{{ owned() }}</span>
+        </button>
+        <button
+          type="button"
+          class="tab"
+          data-filter="missing"
+          [class.active]="activeFilter() === 'missing'"
+          [attr.aria-pressed]="activeFilter() === 'missing'"
+          (click)="setFilter('missing')"
+        >
+          Me faltan <span class="count">{{ missing() }}</span>
+        </button>
+      </div>
+      <span class="toolbar-hint">Ordenados por año de lanzamiento</span>
+    </div>
+
+    @if (filteredGames().length === 0) {
+      <p class="empty-text">No hay juegos con este filtro.</p>
+    } @else {
+      <section class="album-grid" [attr.aria-label]="'Juegos de ' + item.name">
+        @for (game of filteredGames(); track game.id) {
+          @if (game.owned && game.game_id !== null) {
+            <a
+              class="sticker is-owned"
+              [routerLink]="['/games', game.game_id]"
+              [style.--card-accent]="accentColor(game)"
+              [style.--card-accent-rgb]="accentRgb(game)"
+              [title]="game.title + ' · En colección · Abrir juego'"
+              [attr.aria-label]="game.title + '. En colección. Abrir juego.'"
+            >
+              @if (game.cover) {
+                <img [src]="game.cover" [alt]="'Portada de ' + game.title" loading="lazy" />
+              } @else {
+                <div class="sticker-placeholder" aria-hidden="true"></div>
+              }
+            </a>
+          } @else {
+            <article
+              class="sticker"
+              [class.is-owned]="game.owned"
+              [class.is-missing]="!game.owned"
+              [style.--card-accent]="accentColor(game)"
+              [style.--card-accent-rgb]="accentRgb(game)"
+              [title]="game.title + (game.owned ? ' · En colección' : ' · Falta')"
+              [attr.aria-label]="game.title + '. ' + (game.owned ? 'En colección' : 'Falta')"
+            >
+              @if (game.cover) {
+                <img [src]="game.cover" [alt]="'Portada de ' + game.title" loading="lazy" />
+              } @else {
+                <div class="sticker-placeholder" aria-hidden="true"></div>
+              }
+            </article>
+          }
+        }
+      </section>
+    }
+  }
+}

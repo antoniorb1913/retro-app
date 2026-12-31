@@ -1,0 +1,84 @@
+<div class="page-header album-page-header">
+  <div>
+    <h2>Álbumes</h2>
+    <p class="page-sub">
+      Una saga, un álbum. Los juegos que ya tienes se ven a color y los que faltan en blanco y
+      negro.
+    </p>
+  </div>
+  <a routerLink="/albums/new" class="btn-new">+ Nuevo álbum</a>
+</div>
+
+@if (loading()) {
+  <div class="album-cards" aria-label="Cargando álbumes">
+    @for (hueco of [1, 2, 3]; track hueco) {
+      <div class="album-card album-card-skeleton" aria-hidden="true">
+        <div class="skeleton album-cover-skeleton"></div>
+        <div class="album-info">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line-short"></div>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (error()) {
+  <div class="album-state">
+    <p class="error-text">{{ error() }}</p>
+    <button type="button" class="btn-retry" (click)="loadAlbums()">Reintentar</button>
+  </div>
+} @else if (albums().length === 0) {
+  <p class="empty-text">Todavía no hay álbumes.</p>
+} @else {
+  <section class="album-cards" aria-label="Álbumes de sagas">
+    @for (album of albums(); track album.id) {
+      <a
+        class="album-card"
+        [routerLink]="['/albums', album.id]"
+        [attr.aria-label]="'Abrir el álbum ' + album.name"
+      >
+        <div class="album-cover">
+          @for (slot of previewSlots(album); track $index) {
+            @if (slot; as juego) {
+              @if (juego.cover) {
+                <img
+                  [src]="juego.cover"
+                  [alt]="'Portada de ' + juego.title"
+                  [class.is-missing]="!juego.owned"
+                  loading="lazy"
+                />
+              } @else {
+                <div class="album-cover-empty" aria-hidden="true"></div>
+              }
+            } @else {
+              <div class="album-cover-empty" aria-hidden="true"></div>
+            }
+          }
+          <span class="album-badge">Saga</span>
+          <span class="album-cover-title">{{ album.name }}</span>
+        </div>
+
+        <div class="album-info">
+          <div class="album-info-top">
+            <h3>{{ album.name }}</h3>
+            <span class="album-count"
+              >{{ album.owned_games }} / {{ album.total_games }} juegos</span
+            >
+          </div>
+          <div
+            class="progress-track"
+            role="img"
+            [attr.aria-label]="
+              album.owned_games + ' de ' + album.total_games + ' juegos en la colección'
+            "
+          >
+            <div class="progress-fill" [style.width.%]="progress(album)"></div>
+          </div>
+          <div class="album-progress-label">
+            <span>{{ progress(album) }}% completado</span>
+            <span>{{ remaining(album) }} por conseguir</span>
+          </div>
+        </div>
+      </a>
+    }
+  </section>
+}

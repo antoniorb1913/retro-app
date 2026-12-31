@@ -1,0 +1,29 @@
+:host {
+  --page-accent: #fbbf24;
+  --page-accent-rgb: 251, 191, 36;
+  --page-accent-2: #f97316;
+  --page-accent-2-rgb: 249, 115, 22;
+}
+
+.back-link:hover {
+  color: var(--page-accent);
+}
+
+.manage-table th {
+  cursor: default;
+}
+
+.manage-cover {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.no-cover {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
