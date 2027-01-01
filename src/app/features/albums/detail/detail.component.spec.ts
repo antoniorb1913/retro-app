@@ -140,16 +140,29 @@ describe('AlbumDetailComponent', () => {
     const owned = html.querySelector('.sticker.is-owned') as HTMLElement;
     expect(owned.style.getPropertyValue('--card-accent').trim()).toBe('#bc6827');
     expect(owned.style.getPropertyValue('--card-accent-rgb').trim()).toBe('188, 104, 39');
+    expect(owned.style.getPropertyValue('--game-index').trim()).toBe('0');
     expect(owned.tagName).toBe('A');
     expect(owned.getAttribute('href')).toBe('/games/1?fromAlbum=7');
     expect(owned.getAttribute('title')).toBe('Grand Theft Auto III · En colección · Abrir juego');
     expect(owned.querySelectorAll('*').length).toBe(1);
 
     const missing = html.querySelector('.sticker.is-missing') as HTMLElement;
+    expect(missing.style.getPropertyValue('--game-index').trim()).toBe('1');
     expect(missing.tagName).toBe('ARTICLE');
     expect(missing.getAttribute('href')).toBeNull();
     expect(missing.getAttribute('title')).toBe('Grand Theft Auto IV · Falta');
     expect(missing.querySelectorAll('*').length).toBe(1);
+  });
+
+  it('muestra un enlace para volver al listado de álbumes', () => {
+    const fixture = montar();
+    const html = fixture.nativeElement as HTMLElement;
+    const enlace = html.querySelector('a.album-back');
+
+    expect(enlace?.textContent).toContain('Volver a Álbumes');
+    expect(enlace?.querySelector('[aria-hidden="true"]')?.textContent).toContain('←');
+    expect(enlace?.getAttribute('href')).toBe('/albums');
+    expect(html.querySelector('.breadcrumb')).toBeNull();
   });
 
   it('muestra el total gastado en la saga en la cabecera', () => {
