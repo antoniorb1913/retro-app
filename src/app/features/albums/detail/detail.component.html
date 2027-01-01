@@ -1,11 +1,8 @@
 <div class="album-topbar">
-  <nav class="breadcrumb" aria-label="Migas de pan">
-    <a routerLink="/albums">Álbumes</a>
-    @if (album(); as item) {
-      <span class="sep" aria-hidden="true">›</span>
-      <span aria-current="page">{{ item.name }}</span>
-    }
-  </nav>
+  <a class="album-back" routerLink="/albums">
+    <span aria-hidden="true">←</span>
+    <span>Volver a Álbumes</span>
+  </a>
   @if (album(); as item) {
     <div class="actions">
       <a [routerLink]="['/albums', item.id, 'edit']" class="btn-sm">Editar álbum</a>
@@ -32,7 +29,7 @@
     }
   </div>
 } @else if (album(); as item) {
-  <section class="album-hero" aria-labelledby="album-title">
+  <section class="album-hero enter" aria-labelledby="album-title">
     <div class="hero-copy">
       <span class="eyebrow">Álbum de saga</span>
       <h1 id="album-title">{{ item.name }}</h1>
@@ -72,7 +69,7 @@
   @if (total() === 0) {
     <p class="empty-text">Este álbum todavía no tiene juegos.</p>
   } @else {
-    <div class="album-toolbar">
+    <div class="album-toolbar enter" style="animation-delay: 0.08s">
       <div class="tabs" role="group" aria-label="Filtrar juegos">
         <button
           type="button"
@@ -112,14 +109,16 @@
       <p class="empty-text">No hay juegos con este filtro.</p>
     } @else {
       <section class="album-grid" [attr.aria-label]="'Juegos de ' + item.name">
-        @for (game of filteredGames(); track game.id) {
+        @for (game of filteredGames(); track game.id; let i = $index) {
           @if (game.owned && game.game_id !== null) {
             <a
-              class="sticker is-owned"
+              class="sticker is-owned enter"
               [routerLink]="['/games', game.game_id]"
               [queryParams]="{ fromAlbum: item.id }"
               [style.--card-accent]="accentColor(game)"
               [style.--card-accent-rgb]="accentRgb(game)"
+              [style.--game-index]="i < 12 ? i : 12"
+              style="animation-delay: calc(0.14s + var(--game-index, 0) * 0.03s)"
               [title]="game.title + ' · En colección · Abrir juego'"
               [attr.aria-label]="game.title + '. En colección. Abrir juego.'"
             >
@@ -131,11 +130,13 @@
             </a>
           } @else {
             <article
-              class="sticker"
+              class="sticker enter"
               [class.is-owned]="game.owned"
               [class.is-missing]="!game.owned"
               [style.--card-accent]="accentColor(game)"
               [style.--card-accent-rgb]="accentRgb(game)"
+              [style.--game-index]="i < 12 ? i : 12"
+              style="animation-delay: calc(0.14s + var(--game-index, 0) * 0.03s)"
               [title]="game.title + (game.owned ? ' · En colección' : ' · Falta')"
               [attr.aria-label]="game.title + '. ' + (game.owned ? 'En colección' : 'Falta')"
             >

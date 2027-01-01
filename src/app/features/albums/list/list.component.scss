@@ -246,6 +246,39 @@
   width: 40%;
 }
 
+/* Entrada de las tarjetas reales en cascada; el modo backwards deja libre el transform del hover. */
+.album-card:not(.album-card-skeleton) {
+  animation: fadeInUp 0.45s ease backwards;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(5) {
+  animation-delay: 0.2s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(6) {
+  animation-delay: 0.25s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(7) {
+  animation-delay: 0.3s;
+}
+
+.album-card:not(.album-card-skeleton):nth-child(n + 8) {
+  animation-delay: 0.35s;
+}
+
 @media (max-width: 640px) {
   .album-info-top {
     flex-direction: column;

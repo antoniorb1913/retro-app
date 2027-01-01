@@ -14,29 +14,16 @@
   margin-bottom: 0.9rem;
 }
 
-.breadcrumb {
-  display: flex;
+.album-back {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--text-muted);
+  gap: 0.35rem;
+  color: var(--text-secondary);
   font-size: 0.8125rem;
 }
 
-.breadcrumb a {
-  color: var(--text-secondary);
-}
-
-.breadcrumb a:hover {
+.album-back:hover {
   color: var(--page-accent);
-}
-
-.breadcrumb .sep {
-  opacity: 0.5;
-}
-
-.breadcrumb [aria-current='page'] {
-  color: var(--text);
-  font-weight: 500;
 }
 
 .album-hero {
@@ -277,7 +264,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
 }
 
 .sticker.is-owned {
@@ -335,7 +321,7 @@
   );
 }
 
-.breadcrumb a:focus-visible,
+.album-back:focus-visible,
 .tab:focus-visible,
 .btn-retry:focus-visible {
   outline: 2px solid var(--page-accent);
@@ -363,6 +349,10 @@
 .sticker-skeleton {
   aspect-ratio: 1 / 1;
   border-radius: 16px;
+}
+
+.enter {
+  animation: fadeInUp 0.45s backwards;
 }
 
 @media (max-width: 640px) {
